@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cloup · админка</title><link rel="icon" href="logo.svg">
+<style>
+body{background:#000;color:#fff;font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:0 auto;padding:28px 20px}
+h1{font-size:22px}.r{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #2a2a2a}
+button,input{font:inherit;border-radius:99px;border:1px solid #444;background:#000;color:#fff;padding:8px 16px;cursor:pointer}
+button.on{background:#fff;color:#000}.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#p{width:100%;margin-bottom:10px}#app{display:none}small{color:#8a8a8a}
+</style></head><body>
+<h1>Cloup · админка</h1>
+<div id="login"><input id="p" type="password" placeholder="Пароль"><button onclick="go()">Войти</button></div>
+<div id="app">
+<div class="r"><span>Cloup включён</span><button id="off" onclick="tog('off')"></button></div>
+<div id="fl"></div>
+<p>Пауза</p><div class="row"><button onclick="pause(15)">15 мин</button><button onclick="pause(60)">1 час</button><button onclick="pause(360)">6 часов</button><button onclick="pause(0)">Снять паузу</button></div>
+<small id="st"></small></div>
+<script>
+let pw='',S;const N={answer:'Ответы на вопросы',search:'Поиск',solve:'Задачи',notes:'Конспекты',translate:'Перевод',html:'Сборщик HTML',telegram:'Telegram-бот'};
+const api=(m,b)=>fetch('/api/admin/state',{method:m,headers:{'x-admin':pw,'content-type':'application/json'},body:b&&JSON.stringify(b)});
+async function go(){pw=p.value;const r=await api('GET');if(!r.ok)return alert('Неверный пароль');S=await r.json();login.style.display='none';app.style.display='block';draw()}
+function draw(){off.textContent=S.off?'Выключен':'Работает';off.className=S.off?'':'on';
+fl.innerHTML=Object.keys(N).map(k=>`<div class="r"><span>${N[k]}</span><button class="${S.features[k]?'on':''}" onclick="ft('${k}')">${S.features[k]?'Вкл':'Выкл'}</button></div>`).join('');
+st.textContent=`Сообщений: сайт ${S.stats.web}, Telegram ${S.stats.tg}`+(S.pausedUntil>Date.now()?` · пауза до ${new Date(S.pausedUntil).toLocaleTimeString()}`:'')}
+async function set(b){S=await(await api('POST',b)).json();draw()}
+const ft=k=>set({features:{[k]:!S.features[k]}}),tog=()=>set({off:!S.off}),pause=m=>set({pauseMinutes:m});
+</script></body></html>

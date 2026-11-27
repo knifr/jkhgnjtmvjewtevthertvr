@@ -1,0 +1,60 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloup</title><link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#fff;--dim:#8a8a8a;--line:#2a2a2a}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 Manrope,sans-serif;display:flex;flex-direction:column}
+canvas{position:fixed;inset:0;z-index:0}
+header,main,form{position:relative;z-index:1;width:min(760px,100%);margin:0 auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-top:22px}
+header img{width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
+h1{font:800 22px Unbounded,sans-serif;margin:0;letter-spacing:.02em}
+nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+nav button{background:none;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;transition:.2s}
+nav button.on,nav button:hover{color:#000;background:var(--fg);border-color:var(--fg)}
+main{flex:1;overflow-y:auto;padding-top:24px;padding-bottom:16px}
+.m{max-width:85%;margin:0 0 14px;padding:12px 16px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word;animation:in .25s ease}
+.u{margin-left:auto;background:var(--fg);color:#000;border-bottom-right-radius:4px}
+.a{background:rgba(0,0,0,.72);border:1px solid var(--line);border-bottom-left-radius:4px;backdrop-filter:blur(6px)}
+.a pre{background:#0c0c0c;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+.rt{margin-top:8px}.rt button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:99px;padding:2px 12px;margin-right:6px;font:inherit;font-size:13px;cursor:pointer}.rt button:hover{color:#000;background:var(--fg)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+form{display:flex;gap:10px;padding-bottom:22px}
+textarea{flex:1;resize:none;height:52px;background:rgba(0,0,0,.8);color:var(--fg);border:1px solid var(--line);border-radius:26px;padding:14px 20px;font:inherit;outline:none}
+textarea:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#send{width:52px;height:52px;border-radius:50%;border:0;background:var(--fg);color:#000;font-size:20px;cursor:pointer}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border:1.5px solid #fff;border-radius:50%;animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<canvas id="bg"></canvas>
+<header><img src="logo.svg" alt="Cloup"><h1>Cloup</h1>
+<nav id="nav"><button data-m="auto" class="on">Авто</button><button data-m="answer">Ответ</button><button data-m="search">Поиск</button><button data-m="solve">Задачи</button><button data-m="notes">Конспект</button><button data-m="translate">Перевод</button><button data-m="html">HTML</button></nav></header>
+<main id="log"><div class="m a">Привет, я Cloup. Просто пиши: вопрос, задачу, «конспект тема», текст для перевода или «собери сайт про кофе».</div></main>
+<form id="f"><textarea id="t" placeholder="Спроси что угодно" rows="1"></textarea><button id="send" aria-label="Отправить">↑</button></form>
+<script>
+// пузырьки: вращаются и качаются вверх-вниз
+const c=document.getElementById('bg'),x=c.getContext('2d');
+const B=[[-.23,-.14,55,60,.7,22],[-.05,.14,95,105,.5,22],[.13,-.06,98,104,.6,22],[-.03,-.09,22,42,.8,14]].map((b,i)=>({fx:b[0],fy:b[1],rx:b[2],ry:b[3],sp:b[4],w:b[5],ph:i*1.7}));
+function rs(){c.width=innerWidth;c.height=innerHeight}rs();addEventListener('resize',rs);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function d(t){t/=1000;x.clearRect(0,0,c.width,c.height);const s=Math.min(c.width,c.height)/700;
+B.forEach(b=>{x.beginPath();x.ellipse(c.width/2+b.fx*c.width*.9,c.height/2+b.fy*c.height+Math.sin(t*b.sp*2+b.ph)*14*s,b.rx*s,b.ry*s,still?0:t*b.sp*.6+b.ph,0,7);
+x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=b.w*s*.4;x.stroke()});requestAnimationFrame(d)})(0);
+
+let mode='auto';const log=document.getElementById('log'),t=document.getElementById('t');
+document.getElementById('nav').onclick=e=>{const m=e.target.dataset.m;if(!m)return;mode=m;[...nav.children].forEach(b=>b.classList.toggle('on',b===e.target))};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmt=s=>esc(s).replace(/```\w*\n?([\s\S]*?)```/g,'<pre>$1</pre>');
+function add(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}};
+const link=s=>s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#fff">$1</a>');
+function hb(w,h){const b=document.createElement('div');b.className='rt';b.innerHTML='<button>Копировать</button><button>Превью</button>';
+b.onclick=e=>{const k=e.target.textContent;if(k=='Копировать'){navigator.clipboard.writeText(h);e.target.textContent='Скопировано'}else if(k=='Превью')open(URL.createObjectURL(new Blob([h],{type:'text/html'})))};w.appendChild(b)}
+f.onsubmit=async e=>{e.preventDefault();const q=t.value.trim();if(!q)return;t.value='';add('u',esc(q));
+const w=add('a','<span class="dots"><span></span><span></span><span></span></span>');
+try{const r=await(await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:q,mode})})).json();
+w.innerHTML=r.html?'<pre>'+esc(r.html)+'</pre>':link(esc(r.reply));if(r.html)hb(w,r.html)}catch{w.textContent='Нет связи с сервером. Попробуй ещё раз.'}};
+</script></body></html>

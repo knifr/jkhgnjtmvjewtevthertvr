@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: cloup
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
